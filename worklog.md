@@ -4317,3 +4317,32 @@ Stage Summary:
   режим сохраняется локально (в kip8 — и на сервер через Task 551 после
   обновления UserSettingsArchive.gs), прежний «выкл» мигрирует; SW
   kipia-test-v771, тесты 7853/0, браузерная 55/55.
+
+---
+Task ID: 562 (финализация — факты CI)
+Agent: main (Z.ai)
+
+Work Log:
+  - CI (финальные факты): kip8test e18e0c2 (feat) + b11040f (test: адаптация
+    данных-тестов после rebase) — CI Tests **SUCCESS 7853/0** (прогноз
+    7816 + 37 ТОЧЕН), Deploy GitHub Pages SUCCESS, Sync content to
+    kip8test-desktop SUCCESS; зеркало kip8test-desktop f160a630 — CI Tests
+    SUCCESS **7810/0** (прогноз 7773 + 37 ТОЧЕН); live sw.js на Pages =
+    **kipia-test-v771** (проверено curl'ом). Парная kip8-половина
+    9f3afe46 + 4e51d005 — CI Tests SUCCESS 7908/0, pages build SUCCESS,
+    Sync SUCCESS, Build Desktop App SUCCESS; live kipia-v568; зеркало
+    kip8-desktop c0adffaa — CI Tests SUCCESS 7899/0 (прогноз 7861 + 38),
+    Build Desktop App SUCCESS.
+- Реализация: кнопка-иконка подсветки Табеля стала кнопкой МЕНЮ с четырьмя
+  режимами (перекрестье / только строка / только столбец / без подсветки),
+  режим сохраняется локально (в kip8 — и через Task 551 на сервер после
+  обновления UserSettingsArchive.gs в Apps Script PROD), прежний «выкл»
+  мигрирует; SW поднят (kipia-test-v771 / kipia-v568), доки обновлены.
+
+Stage Summary:
+- Task 562 ЗАКРЫТ в обоих репо одним инкрементом: kip8test CI 7853/0 +
+  зеркало 7810/0 (live kipia-test-v771); kip8 CI 7908/0 + зеркало 7899/0
+  (live kipia-v568), Build Desktop App SUCCESS. Rebase поверх авто-синков
+  декабря 2026 сопровождён адаптацией данных-зависимых тестов (чистый
+  origin/main был 7804/12 в kip8test — дефекты тестов, не кода).
+  Досмотреть: обновить UserSettingsArchive.gs в Apps Script PROD (kip8).

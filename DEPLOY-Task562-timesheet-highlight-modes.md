@@ -73,6 +73,16 @@
 
 ## Проверки
 
+- CI (финальные факты): kip8test e18e0c2 (feat) + b11040f (test: адаптация
+  данных-тестов после rebase) — CI Tests **SUCCESS 7853/0** (прогноз
+  7816 + 37 ТОЧЕН), Deploy GitHub Pages SUCCESS, Sync content to
+  kip8test-desktop SUCCESS; зеркало kip8test-desktop f160a630 — CI Tests
+  SUCCESS **7810/0** (прогноз 7773 + 37 ТОЧЕН); live sw.js на Pages =
+  **kipia-test-v771** (проверено curl'ом). Парная kip8-половина
+  9f3afe46 + 4e51d005 — CI Tests SUCCESS 7908/0, pages build SUCCESS,
+  Sync SUCCESS, Build Desktop App SUCCESS; live kipia-v568; зеркало
+  kip8-desktop c0adffaa — CI Tests SUCCESS 7899/0 (прогноз 7861 + 38),
+  Build Desktop App SUCCESS.
 - `node tests/run-all.js` → 7853/0.
 - Браузерная проверка `scripts/task562-browser-check.py` (порт 8998, мок
   Apps Script — 3 сотрудника, коды, записи): **55/55** — SW-версия,
