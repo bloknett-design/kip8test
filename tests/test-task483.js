@@ -348,8 +348,10 @@ describe('Task 483: devices.json — блок ppr_chart', () => {
         // Task 491 (rebase поверх авто-синка 5238816d): 1291 → 1288 —
         // пользователь удалил 3 прибора в Google Sheets
         // Task 553 (rebase поверх авто-синка 2ce7934f): 1288 → 1279
-        assertEqual(DEVICES_JSON.total_devices, 1279, 'total_devices прежний');
-        assertEqual(DEVICES_JSON.devices.length, 1279, 'массив прежний');
+        // Task 562 (rebase поверх авто-синков декабря 2026): 1279 → 1280
+        // (пользователь добавил прибор; данные живые)
+        assertEqual(DEVICES_JSON.total_devices, 1280, 'total_devices прежний');
+        assertEqual(DEVICES_JSON.devices.length, 1280, 'массив прежний');
         assertEqual(DEVICES_JSON.headers.length, 24, '24 колонки');
         assertEqual(DEVICES_JSON.headers[0], 'ID', 'ID первый');
     });

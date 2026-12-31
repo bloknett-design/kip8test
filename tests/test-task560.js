@@ -292,9 +292,12 @@ describe('Task 560 — data/*.json: метаданные источника и �
         });
     });
 
-    test('totals прежние: 1279/518/325/268 (структура данных не менялась)', () => {
-        assertEqual(JSON.parse(read('data/devices.json')).total_devices, 1279, 'devices 1279');
-        assertEqual(JSON.parse(read('data/lockouts.json')).total_lockouts, 518, 'lockouts 518');
+    // Task 562 (rebase поверх авто-синков декабря 2026 — правки пользователя
+    // в Google Sheets): devices 1279 → 1280, lockouts 518 → 475; структура
+    // (headers/листы) прежняя — данные живые
+    test('totals: 1280/475/325/268 (данные синкаются кроном; структура не менялась)', () => {
+        assertEqual(JSON.parse(read('data/devices.json')).total_devices, 1280, 'devices 1280');
+        assertEqual(JSON.parse(read('data/lockouts.json')).total_lockouts, 475, 'lockouts 475');
         assertEqual(JSON.parse(read('data/valves.json')).total_valves, 325, 'valves 325');
         assertEqual(JSON.parse(read('data/regulators.json')).total_regulators, 268, 'regulators 268');
     });

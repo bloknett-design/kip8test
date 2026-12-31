@@ -291,8 +291,10 @@ describe('Task 480 — data/*.json: метаданные источника', ()
     // Хвост-синк (авто-коммит 14c9a3c от 19.11.2026, после закрытия
     // Task 558): пользователь удалил 6 блокировок — 524 → 518
     const TOTALS = {
-        'data/devices.json':    { total: 'total_devices',    value: 1279, sheet: 'Приборы_app' },
-        'data/lockouts.json':   { total: 'total_lockouts',   value: 518,  sheet: 'Блокировки_app' },
+        // Task 562 (rebase поверх авто-синков декабря 2026 — правки
+        // пользователя): devices 1279 → 1280, lockouts 518 → 475 (данные живые)
+        'data/devices.json':    { total: 'total_devices',    value: 1280, sheet: 'Приборы_app' },
+        'data/lockouts.json':   { total: 'total_lockouts',   value: 475,  sheet: 'Блокировки_app' },
         'data/valves.json':     { total: 'total_valves',     value: 325,  sheet: 'Клапана_app' },
         'data/regulators.json': { total: 'total_regulators', value: 268,  sheet: 'Регуляторы_app' }
     };

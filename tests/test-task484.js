@@ -322,8 +322,10 @@ describe('Task 484: lockouts.json — блок ppr_chart', () => {
         // 530 → 524 (данные живые)
         // Хвост-синк (авто-коммит 14c9a3c от 19.11.2026, после закрытия
         // Task 558): 524 → 518 (данные живые)
-        assertEqual(LOCKOUTS_JSON.total_lockouts, 518, 'total_lockouts прежний');
-        assertEqual(LOCKOUTS_JSON.lockouts.length, 518, 'массив прежний');
+        // Task 562 (rebase поверх авто-синков декабря 2026): 518 → 475
+        // (правки пользователя в листе блокировок; данные живые)
+        assertEqual(LOCKOUTS_JSON.total_lockouts, 475, 'total_lockouts прежний');
+        assertEqual(LOCKOUTS_JSON.lockouts.length, 475, 'массив прежний');
         assertEqual(LOCKOUTS_JSON.headers.length, 13, '13 колонок');
         assertEqual(LOCKOUTS_JSON.sheet, 'Блокировки_app', 'лист _app прежний');
     });
