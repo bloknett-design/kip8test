@@ -21,15 +21,18 @@
 //     кнопки бара МЕНЬШЕ: шрифт 13px (вкладки 12px), паддинги
 //     5px 11px/5px 10px/5px 8px, высота 34px → 32px, десктоп
 //     4px 12px → 4px 9px.
-//   JS/VM: _crossOn (true по умолчанию); toggleCross — переключение,
-//     localStorage kip8_ws_cross_v1, aria-pressed кнопки, снятие
-//     подсветки при выключении, тост; init — восстановление из
-//     localStorage; гейт `self._crossOn === false` в mouseover-
-//     делегировании; _show/_hideGenerateTip (позиция над/под
+//   JS/VM: Task 562 ПЕРЕРАБОТАЛ кнопку в МЕНЮ РЕЖИМОВ (4 режима;
+//     тесты ниже адаптированы): _crossMode 'cross' по умолчанию
+//     (вместо _crossOn), setCrossMode (вместо toggleCross) —
+//     localStorage kip8_ws_hl_mode_v1 (прежний kip8_ws_cross_v1
+//     мигрирует), aria-pressed кнопки, снятие подсветки при смене
+//     режима, тост; init — восстановление из localStorage; гейт
+//     `self._crossMode === 'off'` в mouseover-делегировании;
+//     _show/_hideGenerateTip (позиция над/под
 //     кнопкой) + проводка слушателей (наведение/фокус/scroll);
 //     тултипы ДВУХ ОКОН бара удалены (ws-ep-item без title,
 //     renderPanel без title: нормы/бейдж/чипы, monthsGen удалён).
-//   SW: kipia-test-v770.
+//   SW: kipia-test-v771.
 //
 // Запуск: через tests/run-all.js (require './test-task328.js').
 
@@ -89,12 +92,13 @@ describe('Task 328 — HTML: кнопка перекрестья и тултип
     test('HTML: #wsCrossBtn — иконка-переключатель (svg, aria, БЕЗ title)', () => {
         const tag = buttonTag(ws, 'wsCrossBtn');
         assertTrue(tag.length > 0, 'кнопка есть');
-        assertTrue(tag.indexOf('WorkSchedule.toggleCross()') !== -1,
-            'onclick → WorkSchedule.toggleCross()');
+        // Task 562: кнопка стала меню режимов подсветки
+        assertTrue(tag.indexOf('WorkSchedule.toggleCrossMenu(event)') !== -1,
+            'onclick → WorkSchedule.toggleCrossMenu(event) (Task 562)');
         assertTrue(tag.indexOf('aria-pressed="true"') !== -1,
             'начальное состояние ВКЛЮЧЕНО (aria-pressed)');
-        assertTrue(tag.indexOf('aria-label="Перекрёстная подсветка') !== -1,
-            'подпись для скринридеров (иконка без текста)');
+        assertTrue(tag.indexOf('aria-label="Подсветка строк и столбцов') !== -1,
+            'подпись для скринридеров (иконка без текста; Task 562 — выбор режима)');
         assertFalse(/title="/.test(tag),
             'видимой всплывающей подсказки НЕТ (заявка убрала тултипы)');
         // иконка — svg с сеткой и перекрестьем (строка+столбец)
@@ -204,38 +208,37 @@ describe('Task 328 — CSS: перекрестье и размеры кнопо�
 // ============================================================
 describe('Task 328 — JS: toggleCross и окно «Сформировать»', () => {
 
-    test('JS: состояние _crossOn (true по умолчанию)', () => {
-        assertTrue(/_crossOn:\s*true/.test(INDEX_SRC),
-            '_crossOn: true — перекрестье включено по умолчанию');
+    test('JS: состояние — режим по умолчанию ПЕРЕКРЕСТЬЕ (Task 562: _crossMode)', () => {
+        assertTrue(/_crossMode:\s*'cross'/.test(INDEX_SRC),
+            "_crossMode: 'cross' — перекрестье включено по умолчанию");
     });
 
-    test('JS: toggleCross — переключение/сохранение/синхронизация', () => {
-        const m = methodText(WS_CLIENT, 'toggleCross');
+    test('JS: setCrossMode (бывший toggleCross; Task 562) — сохранение/применение/синхронизация', () => {
+        const m = methodText(WS_CLIENT, 'setCrossMode');
+        const apply = methodText(WS_CLIENT, '_applyCrossMode');
         assertTrue(m.length > 0, 'метод есть');
-        assertTrue(m.indexOf('this._crossOn = !this._crossOn;') !== -1,
-            'переключение состояния');
-        assertTrue(m.indexOf("localStorage.setItem('kip8_ws_cross_v1'") !== -1,
-            'сохранение выбора (kip8_ws_cross_v1)');
-        assertTrue(m.indexOf("this._crossOn ? '1' : '0'") !== -1,
-            'значение по состоянию');
+        assertTrue(m.indexOf("localStorage.setItem('kip8_ws_hl_mode_v1', mode)") !== -1,
+            'сохранение выбора (kip8_ws_hl_mode_v1 — Task 562)');
         assertTrue(m.indexOf("getElementById('wsCrossBtn')") !== -1,
-            'кнопка синхронизируется');
-        assertTrue(m.indexOf("aria-pressed") !== -1,
-            'aria-pressed кнопки');
-        assertTrue(m.indexOf('this._cellHover(null);') !== -1,
-            'выключение СРАЗУ гасит подсветку (строку и столбец)');
-        assertTrue(m.indexOf('Подсветка строк и столбцов включена') !== -1 &&
-                   m.indexOf('Подсветка строк и столбцов выключена') !== -1,
+            'кнопка получает фокус после выбора');
+        assertTrue(m.indexOf('this._applyCrossMode();') !== -1 &&
+                   apply.indexOf("setAttribute('aria-pressed'") !== -1,
+            'aria-pressed кнопки (в _applyCrossMode)');
+        assertTrue(apply.indexOf('this._cellHover(null);') !== -1,
+            'смена режима СРАЗУ гасит подсветку (строку и столбец)');
+        assertTrue(m.indexOf('KipToast.show(def.toast);') !== -1 &&
+                   INDEX_SRC.indexOf("toast: 'Подсветка строк и столбцов выключена'") !== -1,
             'тост-отклик (иконка без текста)');
     });
 
     test('JS: init — восстановление состояния из localStorage', () => {
         const init = INDEX_SRC.slice(INDEX_SRC.indexOf('init: function'),
                                      INDEX_SRC.indexOf('_refreshFromUrlState: function'));
-        assertTrue(init.indexOf("localStorage.getItem('kip8_ws_cross_v1') === '0'") !== -1,
-            'чтение сохранённого выбора (выключено)');
-        assertTrue(init.indexOf("crossBtn.setAttribute('aria-pressed'") !== -1,
-            'кнопка получает сохранённое состояние');
+        assertTrue(init.indexOf("localStorage.getItem('kip8_ws_hl_mode_v1')") !== -1 &&
+                   init.indexOf("localStorage.getItem('kip8_ws_cross_v1') === '0'") !== -1,
+            'чтение сохранённого режима (новый ключ) + миграция прежнего «выключено»');
+        assertTrue(init.indexOf('this._applyCrossMode();') !== -1,
+            'кнопка получает сохранённое состояние (Task 562: _applyCrossMode)');
     });
 
     test('JS: гейт перекрестья в mouseover-делегировании', () => {
@@ -244,8 +247,8 @@ describe('Task 328 — JS: toggleCross и окно «Сформировать»'
         const iGrid = init.indexOf("getElementById('wsGridWrap')");
         assertTrue(iGrid !== -1, 'делегирование на контейнере сетки');
         const seg = init.slice(iGrid, iGrid + 1600);
-        assertTrue(seg.indexOf('if (self._crossOn === false) return;') !== -1,
-            'ВЫКЛЮЧЕНО — наведение НЕ подсвечивает (гейт в mouseover)');
+        assertTrue(seg.indexOf("if (self._crossMode === 'off') return;") !== -1,
+            'БЕЗ ПОДСВЕТКИ — наведение НЕ подсвечивает (гейт в mouseover; Task 562)');
         assertTrue(seg.indexOf('self._cellHover(ri, day);') !== -1,
             'ВКЛЮЧЕНО — прежнее поведение Task 319');
     });
@@ -316,10 +319,10 @@ describe('Task 328 — JS: toggleCross и окно «Сформировать»'
 // ============================================================
 describe('Task 328 — VM: toggleCross и окно «Сформировать»', () => {
 
-    test('VM: toggleCross — вкл/выкл, localStorage, aria, снятие подсветки', () => {
+    test('VM: setCrossMode (Task 562) — режим, localStorage, aria, снятие подсветки, тост', () => {
         const saved = { key: null, val: null };
-        const btn = { pressed: 'true',
-                      setAttribute: function(k, v) { if (k === 'aria-pressed') this.pressed = v; } };
+        const btn = { pressed: 'true', html: '', attrs: {},
+                      setAttribute: function(k, v) { this.attrs[k] = v; if (k === 'aria-pressed') this.pressed = v; } };
         const toasts = [];
         const hovers = [];
         const gBackup = { ls: global.localStorage, doc: global.document,
@@ -333,28 +336,49 @@ describe('Task 328 — VM: toggleCross и окно «Сформировать»'
         } };
         global.KipToast = { show: function(m) { toasts.push(m); } };
         try {
-            const fn = methodFn(WS_CLIENT, 'toggleCross');
-            const ctx = { _crossOn: true,
+            const fn = methodFn(WS_CLIENT, 'setCrossMode');
+            const apply = methodFn(WS_CLIENT, '_applyCrossMode');
+            const icon = methodFn(WS_CLIENT, '_crossIcon');
+            const name = methodFn(WS_CLIENT, '_crossModeName');
+            const def = methodFn(WS_CLIENT, '_crossModeDef');
+            const i = INDEX_SRC.indexOf('_CROSS_MODES: [');
+            const modes = new Function('return ({' +
+                INDEX_SRC.slice(i, INDEX_SRC.indexOf('],', i) + 1) + '\n});')()._CROSS_MODES;
+            const ctx = { _crossMode: 'cross', _CROSS_MODES: modes, _crossMenuOpen: false,
+                          _applyCrossMode: apply, _crossModeName: name, _crossModeDef: def,
+                          _crossIcon: icon, _syncCrossMenu: function() {},
+                          _hideCrossMenu: function() { this._crossMenuOpen = false; },
                           _cellHover: function(d) { hovers.push(d); } };
 
-            fn.call(ctx);
-            assertEqual(ctx._crossOn, false, 'переключение: ВКЛ → ВЫКЛ');
-            assertEqual(saved.key, 'kip8_ws_cross_v1', 'ключ localStorage');
-            assertEqual(saved.val, '0', 'ВЫКЛ сохранено как "0"');
+            fn.call(ctx, 'off');
+            assertEqual(ctx._crossMode, 'off', 'режим: cross → off');
+            assertEqual(saved.key, 'kip8_ws_hl_mode_v1', 'ключ localStorage');
+            assertEqual(saved.val, 'off', 'off сохранён');
             assertEqual(btn.pressed, 'false', 'кнопка: aria-pressed="false"');
-            assertEqual(hovers.length, 1, 'подсветка снята при выключении');
-            assertEqual(hovers[0], null, '_cellHover(null)');
+            assertEqual(btn.innerHTML.indexOf('M5 5l14 14') !== -1, true, 'значок — сетка с чертой');
             assertEqual(toasts.length, 1, 'тост показан');
             assertEqual(toasts[0], 'Подсветка строк и столбцов выключена',
                 'текст тоста ВЫКЛ');
 
-            fn.call(ctx);
-            assertEqual(ctx._crossOn, true, 'переключение: ВЫКЛ → ВКЛ');
-            assertEqual(saved.val, '1', 'ВКЛ сохранено как "1"');
+            fn.call(ctx, 'cross');
+            assertEqual(ctx._crossMode, 'cross', 'режим: off → cross');
+            assertEqual(saved.val, 'cross', 'cross сохранён');
             assertEqual(btn.pressed, 'true', 'кнопка: aria-pressed="true"');
-            assertEqual(hovers.length, 1, 'при ВКЛ подсветку НЕ трогает');
-            assertEqual(toasts[1], 'Подсветка строк и столбцов включена',
-                'текст тоста ВКЛ');
+            assertEqual(toasts[1], 'Подсветка: строка и столбец (перекрестье)',
+                'текст тоста ВКЛ (перекрестье)');
+            // смена на «только строка»: подсветка активна, остаток снят
+            hovers.length = 0;
+            fn.call(ctx, 'row');
+            assertEqual(btn.pressed, 'true', 'row: подсветка активна — aria-pressed="true"');
+            assertEqual(hovers.length, 1, 'смена режима снимает подсветку');
+            assertEqual(hovers[0], null, '_cellHover(null)');
+            assertEqual(ctx._crossMode, 'row', 'режим: cross → row');
+            assertEqual(toasts[2], 'Подсветка: только строка', 'текст тоста row');
+            // тот же режим — без тоста, только закрыть меню
+            ctx._crossMenuOpen = true;
+            fn.call(ctx, 'row');
+            assertEqual(toasts.length, 3, 'тот же режим — тоста нет');
+            assertEqual(ctx._crossMenuOpen, false, 'меню закрыто');
         } finally {
             global.localStorage = gBackup.ls;
             global.document = gBackup.doc;
@@ -406,10 +430,10 @@ describe('Task 328 — VM: toggleCross и окно «Сформировать»'
 // 5. Service Worker
 // ============================================================
 describe('Task 328 — Service Worker', () => {
-    test('SW: версия кэша kipia-test-v770', () => {
-        assertTrue(SW_SRC.indexOf("CACHE_VERSION = 'kipia-test-v770'") !== -1,
-            'CACHE_VERSION = kipia-test-v770 (Task 328 — только фронтенд)');
-        assertFalse(SW_SRC.indexOf('kipia-test-v771') !== -1,
+    test('SW: версия кэша kipia-test-v771', () => {
+        assertTrue(SW_SRC.indexOf("CACHE_VERSION = 'kipia-test-v771'") !== -1,
+            'CACHE_VERSION = kipia-test-v771 (Task 328 — только фронтенд)');
+        assertFalse(SW_SRC.indexOf('kipia-test-v772') !== -1,
             'лишний инкремент не делался');
     });
 });

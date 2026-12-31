@@ -338,7 +338,14 @@ describe('Task 419 — GAS-VM: автосоздание новых сроков'
         const SpreadsheetApp = { openById: () => ss };
         const factory = new Function('SpreadsheetApp', 'Utils', 'Logger',
             WS_SRC + '\nreturn WorkSchedule;');
-        return factory(SpreadsheetApp, MOCK_UTILS, { log: () => {} });
+        const host = factory(SpreadsheetApp, MOCK_UTILS, { log: () => {} });
+        // Task 562-adapt: «сегодня» закреплено (15.09.2026) — тесты
+        // считают сроки от 01.09.2026 («+3 мес = 01.12.2026 — будущая
+        // дата, не просрочена»); на системной дате после 01.12.2026
+        // проверка падала (чистый HEAD: 7815/1). Границу просрочки
+        // считает _todayStart — подменяем ТОЛЬКО её
+        host._todayStart = function() { return new Date(2026, 8, 15); };
+        return host;
     }
 
     const T_COMMON = 'Повторный инструктаж по рабочим инструкциям ОТ';
@@ -830,10 +837,10 @@ describe('Task 419 — VM: «след. срок» 9-ОГЭ от последне
 // 6. SW — версия кэша
 // ============================================================
 describe('Task 419 — SW: версия кэша', () => {
-    test('CACHE_VERSION = kipia-test-v770', () => {
-        assertTrue(SW_SRC.indexOf("CACHE_VERSION = 'kipia-test-v770'") !== -1,
+    test('CACHE_VERSION = kipia-test-v771', () => {
+        assertTrue(SW_SRC.indexOf("CACHE_VERSION = 'kipia-test-v771'") !== -1,
             'SW v646 (Task 419)');
-        assertTrue(SW_SRC.indexOf('kipia-test-v771') === -1,
+        assertTrue(SW_SRC.indexOf('kipia-test-v772') === -1,
             'двойной бамп отсутствует');
     });
 });

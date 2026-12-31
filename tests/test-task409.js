@@ -130,9 +130,9 @@ describe('Task 409 — SRC: клиент (формат периодичност�
             'подсказка — _fmtPeriodRu');
     });
 
-    test('SW поднят (SW_VERSION = kipia-test-v770)', () => {
-        assertTrue(SW_SRC.indexOf('kipia-test-v770') !== -1,
-            'CACHE_VERSION в sw.js — kipia-test-v770');
+    test('SW поднят (SW_VERSION = kipia-test-v771)', () => {
+        assertTrue(SW_SRC.indexOf('kipia-test-v771') !== -1,
+            'CACHE_VERSION в sw.js — kipia-test-v771');
     });
 });
 

@@ -6205,6 +6205,70 @@
         background: rgba(74, 143, 199, 0.22);
         border-color: rgba(74, 143, 199, 0.5);
     }
+    /* Task 562 (заявка: «В разделе Табель учёта рабочего времени,
+       сделай несколько режимов выбора подсветки строк и столбцов»):
+       МЕНЮ ВЫБОРА РЕЖИМА #wsCrossMenu — открывается кликом по
+       #wsCrossBtn (кнопка стала menu-button: aria-haspopup +
+       aria-expanded; aria-pressed = «подсветка активна» — false
+       только в режиме «без подсветки», поэтому прежние правила
+       ВКЛ/ВЫКЛ кнопки выше живут без правок). Fixed, переносится в
+       <body> (приём Task 319 — stacking-контекст), z-index 9460 —
+       выше info-окон (9450). Стиль — семейство .ws-refresh-tip (фон
+       вторичного уровня, рамка, тень), но ИНТЕРАКТИВНЫЙ:
+       pointer-events: auto. Пункты — кнопки-строки (значок 16px +
+       подпись + галочка справа у активного); активный — синий тинт
+       (как «нажатый» переключатель), hover — светлее. Светлая тема —
+       те же приёмы, что у .ws-refresh-tip */
+    .ws-cross-menu {
+        position: fixed;
+        z-index: 9460;
+        min-width: 236px;
+        padding: 4px;
+        background: var(--bg-tertiary, #0e1621);
+        border: 1px solid var(--card-border, rgba(74, 143, 199, 0.25));
+        border-radius: 6px;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+        box-sizing: border-box;
+        pointer-events: auto;
+    }
+    .ws-cross-menu[hidden] { display: none; }
+    .ws-cm-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 6px 10px;
+        background: transparent;
+        border: 0;
+        border-radius: 4px;
+        color: var(--text-primary, #e0e0e0);
+        font-family: inherit;
+        font-size: 12px;
+        line-height: 1.3;
+        text-align: left;
+        cursor: pointer;
+    }
+    .ws-cm-item:hover { background: rgba(74, 143, 199, 0.14); }
+    .ws-cm-item:active { opacity: 0.85; }
+    .ws-cm-item:focus-visible { outline: 2px solid rgba(74, 143, 199, 0.8); outline-offset: -2px; }
+    .ws-cm-item svg { width: 16px; height: 16px; flex: none; display: block; }
+    .ws-cm-item .ws-cm-text { flex: 1 1 auto; white-space: nowrap; }
+    /* галочка активного пункта — svg (не символ шрифта), видна только у .ws-cm-on */
+    .ws-cm-item .ws-cm-check { flex: none; width: 14px; height: 14px; visibility: hidden; color: var(--accent-blue, #4a8fc7); }
+    .ws-cm-item .ws-cm-check svg { width: 14px; height: 14px; }
+    .ws-cm-item.ws-cm-on {
+        background: rgba(74, 143, 199, 0.22);
+        font-weight: 600;
+    }
+    .ws-cm-item.ws-cm-on .ws-cm-check { visibility: visible; }
+    [data-theme="light"] .ws-cross-menu {
+        background: #fbf8f0;
+        border-color: rgba(0, 0, 0, 0.15);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+    }
+    [data-theme="light"] .ws-cm-item { color: #333; }
+    [data-theme="light"] .ws-cm-item:hover { background: rgba(74, 143, 199, 0.12); }
+    [data-theme="light"] .ws-cm-item.ws-cm-on { background: rgba(74, 143, 199, 0.22); }
     /* Task 332 (заявка): кнопка ПЕРЕКЛЮЧЕНИЯ ВИДА ТАБЕЛЯ #wsViewBtn —
        тот же размер/вид, что значок подсветки (.ws-cross-btn), САМАЯ
        ЛЕВАЯ в ряду 3. aria-pressed НЕТ (три состояния, а не вкл/выкл) —
@@ -8420,6 +8484,10 @@
     @media (max-width: 1023px) {
         /* 1) кнопка подсветки — СКРЫТА на мобильном */
         #wsCrossBtn { display: none; }
+        /* Task 562: меню режимов подсветки #wsCrossMenu — тоже
+           скрыто (открывается только от кнопки; страховка от
+           «зависшего» состояния при смене ширины окна) */
+        #wsCrossMenu { display: none; }
 
         /* 2) окна мероприятий/норм — скрыты, пока чип не включён */
         #page-work-schedule:not(.ws-mob-events-on) #wsEventsPanel,
@@ -18756,20 +18824,27 @@
                         <button type="button" id="wsViewBtn" class="ws-cross-btn ws-view-btn" onclick="WorkSchedule.cycleView()" aria-label="Переключение вида табеля: полный">
                             <span class="ws-view-label">Вид</span>
                         </button>
-                        <!-- Task 328 (заявка): кнопка-иконка ПЕРЕКРЁСТНОЙ
-                             ПОДСВЕТКИ строк и столбцов шахматки (вкл/выкл)
-                             — СЛЕВА от «Сформировать». Переключает
-                             перекрестье Task 319 (наведение на ячейку
-                             выделяет строку И столбец); состояние —
-                             aria-pressed, сохраняется в localStorage
-                             (kip8_ws_cross_v1), по умолчанию ВКЛЮЧЕНА.
-                             Подпись для скринридеров — aria-label
-                             (иконка без текста). Task 332 (заявка):
-                             видимой подсказкой стало ИНФОРМАЦИОННОЕ
-                             ОКНО #wsCrossTip (формат «Обновить»/
-                             «Сформировать», Task 317/328) — не нативный
-                             title -->
-                        <button type="button" id="wsCrossBtn" class="ws-cross-btn" onclick="WorkSchedule.toggleCross()" aria-pressed="true" aria-label="Перекрёстная подсветка строк и столбцов"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3h18v18H3z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18" fill="none" stroke="currentColor" stroke-width="1" opacity="0.45"/><path d="M3 9h18v6H3z M9 3h6v18H9z" fill="currentColor" opacity="0.34"/></svg></button>
+                        <!-- Task 328 → 562 (заявка: «В разделе Табель учёта рабочего
+                             времени, сделай несколько режимов выбора
+                             подсветки строк и столбцов»): кнопка-иконка
+                             ПОДСВЕТКИ строк и столбцов шахматки — СЛЕВА
+                             от «Сформировать», теперь КНОПКА МЕНЮ (клик
+                             открывает/закрывает #wsCrossMenu — 4 режима:
+                             перекрестье / только строка / только столбец /
+                             без подсветки; Task 328 была вкл/выкл).
+                             aria-haspopup + aria-expanded — состояние
+                             меню; aria-pressed — подсветка активна (false
+                             только у «без подсветки»); data-mode — режим;
+                             значок — по режиму (JS _applyCrossMode,
+                             статический = перекрестье). Режим сохраняется
+                             в localStorage (kip8_ws_hl_mode_v1; прежний
+                             kip8_ws_cross_v1 = 0 мигрирует в «без
+                             подсветки»). Подпись для скринридеров —
+                             aria-label (иконка без текста). Task 332:
+                             подсказка при наведении — ИНФОРМАЦИОННОЕ ОКНО
+                             #wsCrossTip (не нативный title; при открытом
+                             меню не показывается) -->
+                        <button type="button" id="wsCrossBtn" class="ws-cross-btn" onclick="WorkSchedule.toggleCrossMenu(event)" aria-haspopup="true" aria-expanded="false" aria-pressed="true" data-mode="cross" aria-label="Подсветка строк и столбцов — выбор режима"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3h18v18H3z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18" fill="none" stroke="currentColor" stroke-width="1" opacity="0.45"/><path d="M3 9h18v6H3z M9 3h6v18H9z" fill="currentColor" opacity="0.34"/></svg></button>
                         <!-- Task 328: нативный title УБРАН — пояснение
                              кнопки живёт в информационном окне
                              #wsGenerateTip (формат кнопки «Обновить»,
@@ -18871,19 +18946,34 @@
                     <div class="ws-rt-date">Сформировать шахматку</div>
                     <div class="ws-rt-desc">Генерация записей на выбранный месяц или весь год. Производственный календарь обновится автоматически — откроется диалог подтверждения.</div>
                 </div>
-                <!-- Task 332 (заявка): информационное окно ЗНАЧКА
-                     ПЕРЕКРЁСТНОЙ ПОДСВЕТКИ — тот же формат, что у
+                <!-- Task 332 → 562 (заявка: «сделай несколько режимов
+                     выбора подсветки строк и столбцов»): информационное
+                     окно ЗНАЧКА ПОДСВЕТКИ — тот же формат, что у
                      «Обновить»/«Сформировать» (#wsRefreshTip, Task 317):
-                     заголовок + описание + ЖИВОЕ состояние (включена/
-                     выключена — #wsCrossTipState обновляется перед каждым
-                     показом и сразу после переключения). Показ при
-                     НАВЕДЕНИИ/фокусе, позицию считает JS (над кнопкой;
-                     не хватает места — под ней), клики сквозные
-                     (pointer-events: none) -->
+                     заголовок + описание + ЖИВОЕ состояние (название
+                     режима — #wsCrossTipState обновляется перед каждым
+                     показом и после смены режима). Показ при
+                     НАВЕДЕНИИ/фокусе (при открытом меню — нет), позицию
+                     считает JS (над кнопкой; не хватает места — под ней),
+                     клики сквозные (pointer-events: none) -->
                 <div id="wsCrossTip" class="ws-refresh-tip" hidden>
-                    <div class="ws-rt-date">Перекрёстная подсветка строк и столбцов</div>
-                    <div class="ws-rt-desc">Наведение на ячейку шахматки выделяет её строку и столбец. Кнопка включает и выключает подсветку. Сейчас подсветка <span id="wsCrossTipState">включена</span>.</div>
+                    <div class="ws-rt-date">Подсветка строк и столбцов</div>
+                    <div class="ws-rt-desc">Наведение на ячейку шахматки подсвечивает строку и/или столбец. Клик по кнопке открывает выбор режима: перекрестье, только строка, только столбец или без подсветки. Сейчас: <span id="wsCrossTipState">Перекрестье — строка и столбец</span>.</div>
                 </div>
+                <!-- Task 562 (заявка: «В разделе Табель учёта рабочего
+                     времени, сделай несколько режимов выбора подсветки
+                     строк и столбцов»): МЕНЮ ВЫБОРА РЕЖИМА — открывается
+                     кликом по #wsCrossBtn (кнопка стала menu-button:
+                     aria-haspopup/aria-expanded). Пункты (4,
+                     role=menuitemradio: перекрестье / только строка /
+                     только столбец / без подсветки) рендерит JS
+                     (_renderCrossMenu из _CROSS_MODES — иконки и подписи
+                     в одном месте); позицию под кнопкой считает
+                     _showCrossMenu (fixed, переносится в <body> — приём
+                     Task 319); закрывается выбором пункта, кликом вне,
+                     Esc и прокруткой (слушатели в init) -->
+                <div id="wsCrossMenu" class="ws-cross-menu" role="menu"
+                     aria-label="Режим подсветки строк и столбцов" hidden></div>
                 <!-- Task 332 (заявка): информационное окно кнопки ВИДА
                      ТАБЕЛЯ — тот же формат; заголовок/описание
                      обновляются перед каждым показом (_showViewTip:
@@ -51709,14 +51799,36 @@ function calculateBuoySignalValue(pct,st){ let r=getBuoySignalRangeAndUnit(st); 
         // <tr> в _renderGrid — переживает перерисовку (как _hoverDay).
         _hoverRow: null,
 
-        // Task 328 (заявка): перекрёстная подсветка строк и столбцов
-        // ВКЛ/ВЫКЛ — кнопка-иконка #wsCrossBtn в ряду 3 тулбара (СЛЕВА
-        // от «Сформировать»). true — наведение на ячейку выделяет
-        // перекрестье (Task 319, поведение по умолчанию); false —
-        // подсветки нет. Выбор сохраняется в localStorage
-        // (kip8_ws_cross_v1) и восстанавливается при открытии;
-        // переключает toggleCross.
-        _crossOn: true,
+        // Task 562 (заявка: «В разделе Табель учёта рабочего времени,
+        // сделай несколько режимов выбора подсветки строк и столбцов»):
+        // РЕЖИМ подсветки при наведении на ячейку шахматки — 'cross'
+        // (ПЕРЕКРЕСТЬЕ: строка И столбец — поведение Task 319, по
+        // умолчанию) / 'row' (только строка) / 'col' (только столбец) /
+        // 'off' (без подсветки — бывший «выкл» Task 328). Выбирается в
+        // меню #wsCrossMenu (клик по кнопке-иконке #wsCrossBtn в ряду 3
+        // тулбара, слева от «Сформировать»), сохраняется в localStorage
+        // (kip8_ws_hl_mode_v1; миграция kip8_ws_cross_v1 = '0' → off) и
+        // восстанавливается при открытии. Режим читают гейты _rowHover/
+        // _dayHover (какая часть перекрестья подсвечивается — единая
+        // точка для сетки, шапки и итогов Task 378) и mouseover-
+        // делегирование (off — наведение не подсвечивает).
+        _crossMode: 'cross',
+        // Описания режимов (порядок = порядок пунктов меню): id, подпись
+        // пункта/подсказки (name), текст тоста (toast)
+        _CROSS_MODES: [
+            { id: 'cross', name: 'Перекрестье — строка и столбец',
+              toast: 'Подсветка: строка и столбец (перекрестье)' },
+            { id: 'row',   name: 'Только строка',
+              toast: 'Подсветка: только строка' },
+            { id: 'col',   name: 'Только столбец',
+              toast: 'Подсветка: только столбец' },
+            { id: 'off',   name: 'Без подсветки',
+              toast: 'Подсветка строк и столбцов выключена' }
+        ],
+        // Task 562: меню #wsCrossMenu открыто (кнопка — menu-button,
+        // aria-expanded); закрытие — выбор пункта, клик вне, Esc,
+        // прокрутка (слушатели в init)
+        _crossMenuOpen: false,
 
         // Task 332 (заявка): ВИД ТАБЕЛЯ — «full» (полный: все
         // элементы, сменные + дневные) / «shift» (сменный: НЕдоступна
@@ -51801,6 +51913,8 @@ function calculateBuoySignalValue(pct,st){ let r=getBuoySignalRangeAndUnit(st); 
                     }
                     // Task 316: Esc снимает и выбор дня (столбца)
                     selfOnce._daySelect(null);
+                    // Task 562: Esc закрывает и меню режимов подсветки
+                    selfOnce._hideCrossMenu();
                 }
             });
             window.addEventListener('beforeunload', function(ev) {
@@ -51819,6 +51933,15 @@ function calculateBuoySignalValue(pct,st){ let r=getBuoySignalRangeAndUnit(st); 
                 var t = ev.target;
                 if (t && t.closest && t.closest('th.ws-day-col')) return;
                 selfOnce._daySelect(null);
+            }, true);
+            // Task 562: клик ВНЕ меню режимов подсветки и его кнопки
+            // закрывает меню (capture — раньше inline-обработчиков;
+            // клик по пункту разбирает его onclick → setCrossMode)
+            document.addEventListener('click', function(ev) {
+                if (!selfOnce._crossMenuOpen) return;
+                var t = ev.target;
+                if (t && t.closest && t.closest('#wsCrossMenu, #wsCrossBtn')) return;
+                selfOnce._hideCrossMenu();
             }, true);
 
             // Task 334: слушатели горизонтальной прокрутки — сужение
@@ -51915,20 +52038,23 @@ function calculateBuoySignalValue(pct,st){ let r=getBuoySignalRangeAndUnit(st); 
             // сама кнопка «Сформировать» — по праву записи (ряды
             // существуют всегда — сетка под баром не прыгает)
 
-            // Task 328 (заявка): сохранённое состояние ПЕРЕКРЁСТНОЙ
-            // подсветки (kip8_ws_cross_v1) — кнопка-иконка #wsCrossBtn
-            // в ряду 3 тулбара; по умолчанию ВКЛЮЧЕНА. Роль не важна —
-            // подсветка доступна всем (фича просмотра)
+            // Task 328 → 562: сохранённый РЕЖИМ ПОДСВЕТКИ (kip8_ws_hl_mode_v1:
+            // cross/row/col/off) — кнопка-иконка #wsCrossBtn в ряду 3
+            // тулбара; по умолчанию ПЕРЕКРЕСТЬЕ (cross). Миграция Task 328:
+            // прежний ключ kip8_ws_cross_v1 = '0' (выкл) → off. Роль не
+            // важна — подсветка доступна всем (фича просмотра). Затем —
+            // рендер пунктов меню и применение режима (значок/aria кнопки,
+            // живое состояние подсказки)
             try {
-                if (localStorage.getItem('kip8_ws_cross_v1') === '0') {
-                    this._crossOn = false;
+                var savedHl = localStorage.getItem('kip8_ws_hl_mode_v1');
+                if (savedHl && this._crossModeDef(savedHl)) {
+                    this._crossMode = savedHl;
+                } else if (localStorage.getItem('kip8_ws_cross_v1') === '0') {
+                    this._crossMode = 'off';
                 }
-            } catch (e) { /* приватный режим — состояние по умолчанию */ }
-            var crossBtn = document.getElementById('wsCrossBtn');
-            if (crossBtn) {
-                crossBtn.setAttribute('aria-pressed',
-                    this._crossOn ? 'true' : 'false');
-            }
+            } catch (e) { /* приватный режим — режим по умолчанию */ }
+            this._renderCrossMenu();
+            this._applyCrossMode();
 
             // Task 332 (заявка): ВИД ТАБЕЛЯ — восстановление из
             // localStorage (kip8_ws_view_v1) + запирание для роли
@@ -52022,6 +52148,7 @@ function calculateBuoySignalValue(pct,st){ let r=getBuoySignalRangeAndUnit(st); 
                 self._hideGenerateTip();
                 self._hideCrossTip();
                 self._hideViewTip();
+                self._hideCrossMenu();   // Task 562
             }, true);
 
             // Task 319: ПЕРЕКРЕСТЬЕ шахматки — движение мыши по ячейкам
@@ -52032,9 +52159,10 @@ function calculateBuoySignalValue(pct,st){ let r=getBuoySignalRangeAndUnit(st); 
             // _cellHover; mouseout при уходе на НЕ-ячейку (шапка/ФИО/
             // вне сетки) снимает подсветку, при переходе на соседнюю
             // ячейку — НЕ трогает (обновит её mouseover — без мигания).
-            // Task 328 (заявка): перекрестье можно ВЫКЛЮЧИТЬ кнопкой-
-            // иконкой #wsCrossBtn — гейт _crossOn здесь (не в
-            // _cellHover): выключено — наведение НЕ подсвечивает;
+            // Task 328 → 562 (заявка: несколько режимов подсветки):
+            // кнопка-иконка #wsCrossBtn выбирает РЕЖИМ — гейт здесь
+            // (не в _cellHover): «без подсветки» (off) — наведение НЕ
+            // подсвечивает; иные режимы разбирают _rowHover/_dayHover;
             // снятие (mouseout) НЕ гейтится — гасит возможный остаток
             // от выключения прямо под курсором
             var gridWrapEl = document.getElementById('wsGridWrap');
@@ -52051,7 +52179,7 @@ function calculateBuoySignalValue(pct,st){ let r=getBuoySignalRangeAndUnit(st); 
                         }
                     } catch (err) {}
                     if (!td) return;
-                    if (self._crossOn === false) return;   // Task 328
+                    if (self._crossMode === 'off') return;   // Task 328 → 562
                     var isDayCell = td.classList.contains('ws-cell');
                     var day = isDayCell ? parseInt(td.getAttribute('data-day'), 10) : null;
                     var tr = (td.closest ? td.closest('tr') : null);
@@ -52079,7 +52207,9 @@ function calculateBuoySignalValue(pct,st){ let r=getBuoySignalRangeAndUnit(st); 
             // на их ячейки подсвечивает СТРОКУ (_rowHover красит и
             // сетку, и итоги); АРХИВНАЯ таблица года (.ws-tt-arch)
             // пропускается — её строки не соответствуют строкам сетки.
-            // Гейт перекрестья тот же (_crossOn); уход с ячеек —
+            // Task 562: гейт — режим подсвечивает СТРОКУ (перекрестье
+            // или только строка; «только столбец»/«без подсветки» —
+            // итоги строку не подсвечивают); уход с ячеек —
             // _rowHover(null)
             var ttBodies = [document.getElementById('wsTtBody'),
                             document.getElementById('wsTtPageBody')];
@@ -52087,7 +52217,7 @@ function calculateBuoySignalValue(pct,st){ let r=getBuoySignalRangeAndUnit(st); 
                 (function(ttBody) {
                     if (!ttBody || !ttBody.addEventListener) return;
                     ttBody.addEventListener('mouseover', function(e) {
-                        if (self._crossOn === false) return;
+                        if (!self._crossRowOn()) return;   // Task 378 → 562
                         var td = null;
                         try {
                             if (e.target && e.target.closest) {
@@ -52978,34 +53108,188 @@ function calculateBuoySignalValue(pct,st){ let r=getBuoySignalRangeAndUnit(st); 
             if (tip) tip.hidden = true;
         },
 
-        // Task 328 (заявка): перекрёстная подсветка строк и столбцов —
-        // ВКЛ/ВЫКЛ кнопкой-иконкой #wsCrossBtn (ряд 3 тулбара, слева
-        // от «Сформировать»). Переключает _crossOn (гейт
-        // mouseover-делегирования Task 319), сохраняет выбор в
-        // localStorage (kip8_ws_cross_v1), синхронизирует aria-pressed
-        // кнопки. Выключение СРАЗУ гасит подсветку под курсором
-        // (_cellHover(null) — снимает строку и столбец). Итог —
-        // короткий тост (иконка без текста — нужен понятный отклик).
-        toggleCross: function() {
-            this._crossOn = !this._crossOn;
+        // ============================================================
+        // Task 562 (заявка: «В разделе Табель учёта рабочего времени,
+        // сделай несколько режимов выбора подсветки строк и столбцов»):
+        // ЧЕТЫРЕ РЕЖИМА подсветки при наведении на ячейку шахматки —
+        // cross (ПЕРЕКРЕСТЬЕ: строка И столбец — поведение Task 319, по
+        // умолчанию), row (только строка), col (только столбец), off
+        // (без подсветки — бывший «выкл» Task 328). Кнопка-иконка
+        // #wsCrossBtn стала КНОПКОЙ МЕНЮ (ряду 3 тулбара, слева от
+        // «Сформировать»): клик открывает/закрывает меню #wsCrossMenu
+        // (4 пункта menuitemradio), выбор пункта — setCrossMode
+        // (сохраняет kip8_ws_hl_mode_v1, применяет _applyCrossMode,
+        // закрывает меню, возвращает фокус кнопке, тост). Значок кнопки —
+        // по режиму (_crossIcon: сетка с полосой строки/столбца или с
+        // диагональной чертой), aria-pressed = подсветка активна (false
+        // только у off). Режим читают гейты _rowHover/_dayHover — все
+        // прежние вызовы (_cellHover, шапка, итоги Task 378) без правок.
+        // ============================================================
+        toggleCrossMenu: function() {
+            if (this._crossMenuOpen) this._hideCrossMenu();
+            else this._showCrossMenu();
+        },
+
+        // Показ меню: пункты синхронизируются с режимом, меню
+        // переносится в <body> (вне stacking-контекста тулбара — приём
+        // Task 319), открывается ПОД кнопкой (fixed; зазор 4px), у
+        // правой кромки окна — сдвигается влево. Кнопка — aria-expanded
+        _showCrossMenu: function() {
+            var btn = document.getElementById('wsCrossBtn');
+            var menu = document.getElementById('wsCrossMenu');
+            if (!btn || !menu) return;
+            this._syncCrossMenu();
+            if (menu.parentNode && menu.parentNode !== document.body) {
+                document.body.appendChild(menu);
+            }
+            menu.hidden = false;
+            this._crossMenuOpen = true;
+            if (btn.setAttribute) btn.setAttribute('aria-expanded', 'true');
+            var r = btn.getBoundingClientRect();
+            var left = Math.round(r.left);
+            var vw = window.innerWidth || 0;
+            var mw = menu.offsetWidth || 0;
+            if (vw > 0 && left + mw > vw - 6) left = Math.max(6, vw - mw - 6);
+            menu.style.left = left + 'px';
+            menu.style.top = Math.round(r.bottom + 4) + 'px';
+        },
+
+        // Скрытие меню (флаг + aria-expanded кнопки); вызывается
+        // также при открытом=false (no-op по DOM)
+        _hideCrossMenu: function() {
+            var menu = document.getElementById('wsCrossMenu');
+            if (menu) menu.hidden = true;
+            this._crossMenuOpen = false;
+            var btn = document.getElementById('wsCrossBtn');
+            if (btn && btn.setAttribute) btn.setAttribute('aria-expanded', 'false');
+        },
+
+        // Пункты меню — из _CROSS_MODES (значки/подписи в одном месте);
+        // рендерится один раз в init. Каждый пункт — кнопка
+        // (role=menuitemradio, data-mode, aria-checked) с onclick →
+        // setCrossMode(id); активность (aria-checked + класс ws-cm-on)
+        // ставит _syncCrossMenu
+        _renderCrossMenu: function() {
+            var menu = document.getElementById('wsCrossMenu');
+            if (!menu) return;
+            var html = '';
+            for (var i = 0; i < this._CROSS_MODES.length; i++) {
+                var m = this._CROSS_MODES[i];
+                html += '<button type="button" role="menuitemradio" class="ws-cm-item"' +
+                        ' data-mode="' + m.id + '" aria-checked="false"' +
+                        ' onclick="WorkSchedule.setCrossMode(\'' + m.id + '\')">' +
+                        this._crossIcon(m.id) +
+                        '<span class="ws-cm-text">' + m.name + '</span>' +
+                        '<span class="ws-cm-check" aria-hidden="true">' +
+                        '<svg viewBox="0 0 24 24" focusable="false">' +
+                        '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2"/>' +
+                        '</svg></span></button>';
+            }
+            menu.innerHTML = html;
+        },
+
+        // Активный пункт — aria-checked="true" + класс ws-cm-on (галочка);
+        // остальные — сняты. Толерантно к мок-DOM (нет querySelectorAll)
+        _syncCrossMenu: function() {
+            var menu = document.getElementById('wsCrossMenu');
+            if (!menu || !menu.querySelectorAll) return;
+            var items = menu.querySelectorAll('.ws-cm-item');
+            for (var i = 0; i < items.length; i++) {
+                var el = items[i];
+                var on = !!(el.getAttribute && el.getAttribute('data-mode') === this._crossMode);
+                if (el.setAttribute) el.setAttribute('aria-checked', on ? 'true' : 'false');
+                if (el.classList && el.classList.toggle) el.classList.toggle('ws-cm-on', on);
+            }
+        },
+
+        // ВЫБОР РЕЖИМА (пункт меню): тот же режим — только закрыть меню;
+        // иначе — состояние, localStorage, применение (значок/aria/
+        // снятие остатка подсветки), закрытие меню, фокус на кнопку,
+        // тост-отклик (иконка без текста — нужен понятный отклик)
+        setCrossMode: function(mode) {
+            var def = this._crossModeDef(mode);
+            if (!def) return;
+            if (mode === this._crossMode) { this._hideCrossMenu(); return; }
+            this._crossMode = mode;
             try {
-                localStorage.setItem('kip8_ws_cross_v1',
-                    this._crossOn ? '1' : '0');
+                localStorage.setItem('kip8_ws_hl_mode_v1', mode);
             } catch (e) { /* приватный режим — не сохраняем */ }
+            this._applyCrossMode();
+            this._hideCrossMenu();
+            var btn = document.getElementById('wsCrossBtn');
+            if (btn && btn.focus) { try { btn.focus(); } catch (e) {} }
+            if (typeof KipToast !== 'undefined' && KipToast.show) {
+                KipToast.show(def.toast);
+            }
+        },
+
+        // Применение текущего режима: значок кнопки по режиму, aria-pressed
+        // (подсветка активна — не off), data-mode, aria-label с названием
+        // режима; снятие подсветки прежнего режима под курсором
+        // (_cellHover(null) — строка и столбец; новый режим применится
+        // следующим mouseover); пункты меню и живое состояние info-окна
+        // #wsCrossTip (Task 332). Тоста НЕТ — только setCrossMode
+        _applyCrossMode: function() {
             var btn = document.getElementById('wsCrossBtn');
             if (btn) {
-                btn.setAttribute('aria-pressed',
-                    this._crossOn ? 'true' : 'false');
+                if (btn.setAttribute) {
+                    btn.setAttribute('aria-pressed', this._crossMode === 'off' ? 'false' : 'true');
+                    btn.setAttribute('data-mode', this._crossMode);
+                    btn.setAttribute('aria-label', 'Подсветка строк и столбцов — выбор режима. Сейчас: ' +
+                        this._crossModeName());
+                }
+                btn.innerHTML = this._crossIcon(this._crossMode);
             }
-            if (!this._crossOn) this._cellHover(null);
-            // Task 332: живое состояние в окне-подсказке (если открыто)
+            this._cellHover(null);
+            this._syncCrossMenu();
             var st = document.getElementById('wsCrossTipState');
-            if (st) st.textContent = this._crossOn ? 'включена' : 'выключена';
-            if (typeof KipToast !== 'undefined' && KipToast.show) {
-                KipToast.show(this._crossOn
-                    ? 'Подсветка строк и столбцов включена'
-                    : 'Подсветка строк и столбцов выключена');
+            if (st) st.textContent = this._crossModeName();
+        },
+
+        // Описание режима по id (null — неизвестный id)
+        _crossModeDef: function(mode) {
+            for (var i = 0; i < this._CROSS_MODES.length; i++) {
+                if (this._CROSS_MODES[i].id === mode) return this._CROSS_MODES[i];
             }
+            return null;
+        },
+
+        // Название текущего режима (подсказка/aria-label)
+        _crossModeName: function() {
+            var def = this._crossModeDef(this._crossMode);
+            return def ? def.name : '';
+        },
+
+        // Гейты режима: подсвечивается ли СТРОКА / СТОЛБЕЦ. Единственная
+        // точка решения — её читают _rowHover (сетка + итоги) и _dayHover
+        // (сетка + шапка)
+        _crossRowOn: function() {
+            return this._crossMode === 'cross' || this._crossMode === 'row';
+        },
+        _crossColOn: function() {
+            return this._crossMode === 'cross' || this._crossMode === 'col';
+        },
+
+        // Значок кнопки/пункта по режиму: сетка 24×24 (тонкие линии) +
+        // заливка СТРОКИ (M3 9h18v6H3z) и/или СТОЛБЦА (M9 3h6v18H9z);
+        // off — сетка с диагональной чертой. Статический значок в HTML
+        // кнопки = cross (начальный вид без JS; _applyCrossMode ставит
+        // актуальный)
+        _crossIcon: function(mode) {
+            var svg = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+                '<path d="M3 3h18v18H3z" fill="none" stroke="currentColor" stroke-width="1.5"/>' +
+                '<path d="M3 9h18M3 15h18M9 3v18M15 3v18" fill="none" stroke="currentColor" stroke-width="1" opacity="0.45"/>';
+            if (mode === 'cross') {
+                svg += '<path d="M3 9h18v6H3z" fill="currentColor" opacity="0.34"/>' +
+                       '<path d="M9 3h6v18H9z" fill="currentColor" opacity="0.34"/>';
+            } else if (mode === 'row') {
+                svg += '<path d="M3 9h18v6H3z" fill="currentColor" opacity="0.34"/>';
+            } else if (mode === 'col') {
+                svg += '<path d="M9 3h6v18H9z" fill="currentColor" opacity="0.34"/>';
+            } else {
+                svg += '<path d="M5 5l14 14" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.8"/>';
+            }
+            return svg + '</svg>';
         },
 
         // ============================================================
@@ -53337,8 +53621,11 @@ function calculateBuoySignalValue(pct,st){ let r=getBuoySignalRangeAndUnit(st); 
             var btn = document.getElementById('wsCrossBtn');
             var tip = document.getElementById('wsCrossTip');
             if (!btn || !tip) return;
+            // Task 562: при открытом меню режимов окно не показывается
+            // (не перекрывало бы меню под кнопкой)
+            if (this._crossMenuOpen) return;
             var st = document.getElementById('wsCrossTipState');
-            if (st) st.textContent = this._crossOn ? 'включена' : 'выключена';
+            if (st) st.textContent = this._crossModeName();
             tip.hidden = false;
             var r = btn.getBoundingClientRect();
             tip.style.left = Math.max(6, Math.round(r.left)) + 'px';
@@ -60425,6 +60712,9 @@ function calculateBuoySignalValue(pct,st){ let r=getBuoySignalRangeAndUnit(st); 
         // наведение/выбор переживают перерисовку (правка, «Отменить»,
         // «Обновить»).
         _dayHover: function(day) {
+            // Task 562: режим «только строка»/«без подсветки» — столбец
+            // НЕ подсвечивается (шапка и ячейки); null проходит — снятие
+            if (day !== null && day !== undefined && !this._crossColOn()) day = null;
             if (this._hoverDay === day) return;
             var prev = this._hoverDay;
             this._hoverDay = day;
@@ -60491,6 +60781,9 @@ function calculateBuoySignalValue(pct,st){ let r=getBuoySignalRangeAndUnit(st); 
         // Task 316); _renderGrid штампует ws-hover-row из состояния —
         // наведение переживает перерисовку (правка/«Обновить»).
         _rowHover: function(ri) {
+            // Task 562: режим «только столбец»/«без подсветки» — строка
+            // НЕ подсвечивается (сетка и итоги Task 378); null проходит
+            if (ri !== null && ri !== undefined && ri >= 0 && !this._crossRowOn()) ri = null;
             if (this._hoverRow === ri) return;
             var prev = this._hoverRow;
             this._hoverRow = ri;

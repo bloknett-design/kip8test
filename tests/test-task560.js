@@ -103,9 +103,9 @@ function hasOldId(src) {
 // ==========================================================================
 describe('Task 560 — SW: версия кэша', () => {
 
-    test("CACHE_VERSION = 'kipia-test-v770'", () => {
-        assertTrue(SW_SRC.indexOf("const CACHE_VERSION = 'kipia-test-v770';") !== -1,
-            'SW поднят до kipia-test-v770 (Task 560)');
+    test("CACHE_VERSION = 'kipia-test-v771'", () => {
+        assertTrue(SW_SRC.indexOf("const CACHE_VERSION = 'kipia-test-v771';") !== -1,
+            'SW поднят до kipia-test-v771 (Task 560)');
     });
 
     test('прежняя версия v768 отсутствует', () => {
@@ -114,8 +114,8 @@ describe('Task 560 — SW: версия кэша', () => {
     });
 
     test('несуществующая v770 отсутствует (guard)', () => {
-        assertTrue(SW_SRC.indexOf('kipia-test-v771') === -1,
-            'kipia-test-v771 не должен существовать');
+        assertTrue(SW_SRC.indexOf('kipia-test-v772') === -1,
+            'kipia-test-v772 не должен существовать');
     });
 
     test('персистентные кэши картинок/данных НЕ инкрементировались', () => {
@@ -126,7 +126,7 @@ describe('Task 560 — SW: версия кэша', () => {
     });
 
     test('комментарий Task 480 в шапке: АКТУАЛЬНЫЙ ID + пометка Task 561 (окно 11100)', () => {
-        const i = SW_SRC.indexOf("const CACHE_VERSION = 'kipia-test-v770';");
+        const i = SW_SRC.indexOf("const CACHE_VERSION = 'kipia-test-v771';");
         const ctx = SW_SRC.slice(Math.max(0, i - 11100), i);
         assertTrue(ctx.indexOf('Task 480') !== -1, 'маркер задачи 480');
         assertTrue(ctx.indexOf('«Перечень КИП ИОС рабочий.xlsx»') !== -1,

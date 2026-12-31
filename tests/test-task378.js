@@ -30,7 +30,7 @@
 //   JS перекрестье: делегирование ловит td.ws-cell, td.ws-emp-col
 //     (ФИО — строка без столбца); слушатели на #wsTtBody/
 //     #wsTtPageBody (ячейки итогов → _rowHover, архив .ws-tt-arch
-//     мимо, гейт _crossOn).
+//     мимо, гейт _crossOn → Task 562: гейт режима _crossRowOn).
 //   CSS/HTML окна бара: полоса прокрутки скрыта (scrollbar-width:
 //     none + ::-webkit-scrollbar display:none, оба окна), tabindex="0"
 //     (клавиатурный скролл), значок .ws-bar-exp: absolute правый
@@ -41,7 +41,7 @@
 //     свёртывание при исчезновении переполнения), _barExpToggle
 //     (раскрытие = scrollHeight, свёртывание = 95px), вызовы после
 //     рендеров (мероприятия/нормы), toggleMobPanel/ресайз/fonts.ready.
-//   SW: kipia-test-v770.
+//   SW: kipia-test-v771.
 //
 // Запуск: через tests/run-all.js (require './test-task378.js').
 
@@ -299,8 +299,8 @@ describe('Task 378 — JS: подсветка строк с ФИО и итого
         const init = methodText(WS_SRC, 'init');
         const iBody = init.indexOf("ttBody.addEventListener('mouseover'");
         const chunk = init.slice(iBody, iBody + 400);
-        assertTrue(chunk.indexOf('self._crossOn === false') !== -1,
-            'выключенное перекрестье не подсвечивает итоги');
+        assertTrue(chunk.indexOf('!self._crossRowOn()') !== -1,
+            'режим без строки (только столбец / без подсветки — Task 562) не подсвечивает итоги');
     });
 });
 
@@ -529,10 +529,10 @@ describe('Task 378 — вызовы значка после рендеров/с�
 // ============================================================
 describe('Task 378 — SW и регресс', () => {
 
-    test('SW: kipia-test-v770', () => {
-        assertTrue(SW_SRC.indexOf("CACHE_VERSION = 'kipia-test-v770'") !== -1,
-            'версия кэша kipia-test-v770');
-        assertFalse(SW_SRC.indexOf('kipia-test-v771') !== -1,
+    test('SW: kipia-test-v771', () => {
+        assertTrue(SW_SRC.indexOf("CACHE_VERSION = 'kipia-test-v771'") !== -1,
+            'версия кэша kipia-test-v771');
+        assertFalse(SW_SRC.indexOf('kipia-test-v772') !== -1,
             'двойного бампа нет');
     });
 

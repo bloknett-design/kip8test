@@ -21,7 +21,7 @@
 //     праздники НЕ входят.
 // Хелперы: _calDayFeast (праздник), _calWend (обычный выходной).
 //
-// SW: kipia-test-v770.
+// SW: kipia-test-v771.
 //
 // Запуск: через tests/run-all.js (require './test-task363.js').
 
@@ -38,7 +38,10 @@ const WS_START = INDEX_SRC.indexOf('var WorkSchedule = {');
 // (~4,3 КБ в начале модуля: _isDnEventCode + три гварда
 // мероприятий в _autoDnPlan/_autoDnMaterialize) сдвинули хвост
 // _renderCell за старую границу (конец ~521,3 КБ)
-const WS_CLIENT = INDEX_SRC.slice(WS_START, WS_START + 530000);
+// Task 562-adapt: окно 530000 → 560000 — режимы подсветки (меню
+// #wsCrossMenu, ~16 КБ до _renderCell: состояние, init, методы
+// Task 562) снова сдвинули хвост _renderCell за границу
+const WS_CLIENT = INDEX_SRC.slice(WS_START, WS_START + 560000);
 
 function methodText(src, name) {
     const sig = '\n        ' + name + ': function';
@@ -398,10 +401,10 @@ describe('Task 363 — VM: регресс соседних фич', () => {
 // ============================================================
 describe('Task 363 — Service Worker', () => {
 
-    test('SW: кэш поднят до kipia-test-v770', () => {
-        assertTrue(SW_SRC.indexOf("CACHE_VERSION = 'kipia-test-v770'") !== -1,
-            'CACHE_VERSION = kipia-test-v770 (Task 363 — фронтенд)');
-        assertFalse(SW_SRC.indexOf('kipia-test-v771') !== -1,
+    test('SW: кэш поднят до kipia-test-v771', () => {
+        assertTrue(SW_SRC.indexOf("CACHE_VERSION = 'kipia-test-v771'") !== -1,
+            'CACHE_VERSION = kipia-test-v771 (Task 363 — фронтенд)');
+        assertFalse(SW_SRC.indexOf('kipia-test-v772') !== -1,
             'v605 ещё не существует (лишний инкремент)');
     });
 

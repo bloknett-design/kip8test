@@ -25,7 +25,7 @@
 //     накрывающих записей, заголовок «05.09», «нет мероприятий в
 //     этот день», охрана дня вне месяца → полный месяц);
 //     _dayColClass мягкий к мок-DOM.
-//   SW: kipia-test-v770.
+//   SW: kipia-test-v771.
 //
 // Запуск: через tests/run-all.js (require './test-task316.js').
 
@@ -200,7 +200,9 @@ describe('Task 316 — VM: подсветка столбца и выбор дн�
         return { byDay: byDay, wrap: wrap, panel: panel, document: document };
     }
 
+    // Task 562: _dayHover гейтится режимом — в контексте нужны гейты
     const REAL = ['_dayHover', '_daySelect', '_dayColClass',
+                  '_crossRowOn', '_crossColOn',
                   '_renderMonthEventsPanel', '_trainingCodeOf', '_statusMeta'];
 
     function makeCtx(dom, extra) {
@@ -211,7 +213,7 @@ describe('Task 316 — VM: подсветка столбца и выбор дн�
                                   'KipToast', 'kipConfirm',
             'return ({' + texts.join('\n') + '\n' +
             '_year: 2026, _month: 9,' +
-            '_hoverDay: null, _selDay: null,' +
+            '_hoverDay: null, _selDay: null, _crossMode: "cross",' +
             '_TRAININGS: [], _EMPLOYEES: [], _STATUS_CODES: [],' +
             '_esc: function(s){ return String(s == null ? "" : s); },' +
             '_escAttr: function(s){ return String(s == null ? "" : s); },' +
@@ -379,9 +381,9 @@ describe('Task 316 — VM: окно мероприятий по выбранно
 // SW: версия кэша
 // ------------------------------------------------------------
 describe('Task 316 — SW: версия кэша', () => {
-    test('SW: kipia-test-v770', () => {
-        assertTrue(SW_SRC.indexOf('kipia-test-v770') !== -1,
-            'CACHE_VERSION = kipia-test-v770');
+    test('SW: kipia-test-v771', () => {
+        assertTrue(SW_SRC.indexOf('kipia-test-v771') !== -1,
+            'CACHE_VERSION = kipia-test-v771');
         assertFalse(SW_SRC.indexOf('kipia-test-v554') !== -1,
             'прежней версии нет');
     });
